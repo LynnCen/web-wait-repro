@@ -9,6 +9,15 @@ from statistics import mean
 
 BASE = Path(__file__).resolve().parent
 
+# 固定论文使用的表头与明细，防止两行数值互换后仍通过合计校验。
+# 对解析后的单元格计算摘要，允许 BOM、引号和行尾格式不同。
+CSV_DIGESTS = {
+    'TRaf_计时明细.csv': '91d8d88b1a0e8ba4045fbda1a0a5ecf776282c4d88dd156a00879644b9a3e0f7',
+    'WEFix_文件恢复数.csv': '55b2bbff52201642e2ae8db1147076dad90d7b0891ddedbcee76821ea793a957',
+    'WEFix_套件耗时.csv': 'a11285297b1ba8657ce549c899ffd51c2f15fbea958f58b15cfa8d8ca27b6a50',
+    '工业流程_配对耗时.csv': '74b4a6906c544a3f18a1ae432ff1d8dcc34ac627a7321422e3d8c9fea58571da',
+}
+
 
 def require(ok, message):
     if not ok:
@@ -17,10 +26,11 @@ def require(ok, message):
 
 def read(name, count):
     with (BASE / 'data' / name).open(encoding='utf-8-sig', newline='') as handle:
-        reader = csv.reader(handle)
-        next(reader)
-        data = list(reader)
+        rows = list(csv.reader(handle))
+    data = rows[1:]
     require(len(data) == count, f'{name} 记录数量应为 {count}，实际为 {len(data)}')
+    cells = json.dumps(rows, ensure_ascii=False).encode('utf-8')
+    require(hashlib.sha256(cells).hexdigest() == CSV_DIGESTS[name], f'{name} 表头或明细与原始记录不符')
     return data
 
 
@@ -116,7 +126,16 @@ def trace_check(path):
     for c in cases:
         key = c['mode'],c['order']
         steps = c['samples']
-        require(len(steps)==3 and all(s['selected']=='乙' for s in steps), f'{key} 选中项不符')
+        require(len(steps) == 3 and steps[0]['data'] == '等待中', f'{key} 初态或取样次数不符')
+        for step in steps:
+            require(step['selected'] == '乙', f'{key} 选中项不符')
+            require(step['marker'] == ('旧值' if step['data'] == '甲' else ''), f'{key} 步末标记不符')
+        for w in c['writes']:
+            for phase in ('onDelivery', 'nextFrame'):
+                snap = w[phase]
+                require(snap['data'] == w['added'] and snap['selected'] == '乙',
+                        f'{key} {phase} 读数与写入不符')
+        require(c['writes'] and steps[-1]['data'] == c['writes'][-1]['added'], f'{key} 末次写入与终点不符')
         hits = [i for i in (1,2) if steps[i]['data']=='乙']
         require(bool(hits), f'{key} 未显示乙，无法首检')
         first = hits[0]
@@ -126,8 +145,13 @@ def trace_check(path):
         writes = ' → '.join(w['added'] for w in c['writes'])
         values = steps[1]['data'],writes,first,first_ok,end_ok
         require(values==expected[key], f'{key} 写入或核对结果不符 {values}')
-        require(c['firstStep']==first and c['first']==first_ok and c['end']==end_ok and
-                c['both']==(first_ok and end_ok), f'{key} 与原记录的判定不符')
+        require(type(c['firstStep']) is int and c['firstStep'] == first and
+                c['first'] is first_ok and c['end'] is end_ok and
+                c['both'] is (first_ok and end_ok), f'{key} 与原记录的判定不符')
+        first_label = '通过' if first_ok else '失败'
+        labels = [[first_label if first == 1 else '待检查', '待检查'],
+                  [first_label, '通过' if first_ok and end_ok else '失败']]
+        require(c['labels'] == labels, f'{key} 页面判定与 DOM 读数不符')
         print(' ', *key, *values)
         if key==('bug','甲乙'):
             delivered = [v['onDelivery']['marker'] for v in c['writes']]

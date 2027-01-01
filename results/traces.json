@@ -1,10 +1,10 @@
 {
-  "utc": "2027-01-01T10:08:44.383Z",
+  "utc": "2027-01-01T10:18:27.176Z",
   "platform": "darwin arm64",
   "node": "v24.24.0",
   "playwright": "1.62.1",
   "chromium": "153.0.8010.12",
-  "sha256": "61af2c4f71db54cd941c699ddeada4aaeae4f81f92d4d027187c8edef12f9aca",
+  "sha256": "d5e9060535a63b48c1c4b34bc6c2836c3c1e26635dfc2c9917e118896b09de53",
   "cases": [
     {
       "mode": "normal",

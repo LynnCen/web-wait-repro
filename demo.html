@@ -23,6 +23,7 @@
   button:hover:not(:disabled),select:hover { background:#e8f4f0; color:var(--accent) }
   button:focus-visible,select:focus-visible { outline:3px solid #66b2f0; outline-offset:3px }
   button:disabled,select:disabled { cursor:default; opacity:.6 }
+  .matrix button:disabled { opacity:1 }
   button.primary { background:var(--accent); color:white; border-color:var(--accent) }
   button.primary:hover:not(:disabled) { background:#004d44; color:white }
   .actions { gap:8px }
@@ -81,11 +82,12 @@
   </header>
   <h1>乙已经显示，测试可以结束了吗？</h1>
   <p>用户先查甲，再查乙。加载期间的旧值只作记录。两次响应处理完毕后，选中项和数据都应为乙。</p>
+  <noscript>请在浏览器中启用 JavaScript 后重新打开此文件。</noscript>
   <section aria-label="单次查询演示">
     <div class="tools">
       <label>实现<select id="mode"><option value="normal">正常版 · 仅接纳当前请求</option><option value="bug" selected>缺陷版 · 收到即写入</option></select></label>
       <label>返回顺序<select id="order"><option value="甲乙">先甲后乙</option><option value="乙甲" selected>先乙后甲</option></select></label>
-      <div class="actions"><button id="reset">重置</button><button id="replay">重放</button><button class="primary" id="step">放行乙响应</button></div>
+      <div class="actions"><button id="reset" title="保留所选组合，清空全部记录">重置</button><button id="replay" title="从头自动运行所选组合">重放</button><button class="primary" id="step">放行乙响应</button></div>
     </div>
     <div class="grid" aria-live="polite">
       <div>
@@ -110,9 +112,10 @@
       <strong>正常版</strong><button data-id="normal甲乙"></button><button data-id="normal乙甲"></button>
       <strong>缺陷版</strong><button data-id="bug甲乙"></button><button data-id="bug乙甲"></button>
     </div>
-    <small id="summary" role="status">点选任一格开始单步演示。全部核验后，每格依次显示首次检查、含复核的判定及最终数据。</small>
+    <small id="summary" role="status"></small>
+    <small>点选任一格可重新单步演示。每格保留最近一次完整结果，重置会清空全部记录。</small>
   </section>
-  <footer>两次查询由本地 Promise 模拟，按所选顺序逐一放行。独立观察器记录数据节点的 DOM 写入。只讨论这两次回调结束时的一致性，不评估耗时、真实故障率或后续更新。</footer>
+  <footer>两个本地 Promise 模拟查询。首次检查由乙出现触发，选中项始终为乙，因此四格首检都会通过。观察器另行记录数据节点的 DOM 写入。这里只检验两次回调结束时的一致性，不能估计真实故障率。</footer>
 </main>
 <script>
   'use strict'
@@ -125,7 +128,7 @@
     $(id).textContent = label(value)
     $(id).className = value === null ? '' : value ? 'ok' : 'bad'
   }
-  let run
+  let run, busy = false
 
   // 只有调用 release 才能让对应请求完成。两次查询共用同一视图。
   function query(r, key) {
@@ -161,7 +164,7 @@
     })
     r.observer.observe($('data'), {childList:true})
     r.pending = {甲:query(r,'甲'), 乙:query(r,'乙')}
-    render('甲和乙都在等待返回。点击放行按钮，观察先返回的数据会不会被采用。')
+    render('两次请求都已发出。逐步放行响应，或点击“重放”从头看完本轮。')
   }
   function render(note, bad = false) {
     const r = run
@@ -169,7 +172,6 @@
     $('history').textContent = 'DOM 写入　' + (r.writes.join(' → ') || '暂无')
     $('stale').textContent = $('data').textContent === '甲' ? '旧值' : ''
     $('step').textContent = r.count < 2 ? '放行' + r.order[r.count] + '响应' : '已完成'
-    $('step').disabled = r.count === 2
     $('note').textContent = note
     $('note').className = bad ? 'bad' : ''
     show('first', r.first)
@@ -178,9 +180,12 @@
       const key = cell.dataset.id, result = records.get(key)
       cell.setAttribute('aria-pressed', key === r.mode + r.order)
       cell.textContent = result ? [label(result.first), label(result.both), '最终为' + result.data].join(' · ') : '待核验'
-      cell.setAttribute('aria-label', names[key.slice(0,-2)] + '，先' + key.at(-2) + '后' + key.at(-1) + '，' + cell.textContent)
+      const description = result ? '首检' + label(result.first) + '，加复核' + label(result.both) + '，最终为' + result.data : '待核验'
+      cell.setAttribute('aria-label', names[key.slice(0,-2)] + '，先' + key.at(-2) + '后' + key.at(-1) + '，' + description)
       cell.className = result?.triggered ? 'bad' : ''
     }
+    const summary = '已核验 ' + records.size + ' / 4 格。每格依次为首检、含复核的判定与最终数据。'
+    if ($('summary').textContent !== summary) $('summary').textContent = summary
   }
   function check() {
     return $('selected').textContent === '乙' && $('data').textContent === '乙'
@@ -198,8 +203,9 @@
       log('首次检查')
     }
     if (r.count === 1) {
-      render(r.first ? '乙首次显示，第一种检查已经通过。甲还没有返回。' :
-        '乙还未出现。这里只在本次请求完成后判断最终结果。')
+      render(r.first ? '乙已显示，首次检查通过。甲还没返回，它会改变结果吗？' :
+        r.writes.length ? '甲先写入，暂时显示旧值。乙尚未返回，首次检查还没触发。' :
+        '甲已被丢弃。等乙返回后再检查。')
       return
     }
     await Promise.all([r.pending.甲.handled, r.pending.乙.handled])
@@ -235,25 +241,38 @@
       await advance()
       await advance()
     }
-    const cases = [...records.values()]
-    const consistent = cases.filter(c => c.first && c.both === !c.triggered).length
-    $('summary').textContent = '已核验 ' + cases.length + ' 格。含复核的判定与写入记录一致 ' + consistent +
-      ' 格。每格依次为首次检查、含复核的判定、最终数据。点选可逐步重看。'
   }
+  // 跨帧采样与重放期间，整个操作共用一把锁。中途渲染不能提前启用单步按钮。
   function bind(button, action) {
     button.onclick = async () => {
+      if (busy || button.disabled) return
+      busy = true
+      const focused = document.activeElement === button
       const controls = document.querySelectorAll('button,select')
       controls.forEach(el => el.disabled = true)
       try { await action() }
-      catch (error) { render(error.message, true); console.error(error) }
+      catch (error) { begin(); render('本轮已中止。' + error.message, true); console.error(error) }
       finally {
+        busy = false
         controls.forEach(el => el.disabled = false)
         $('step').disabled = run.count === 2
+        if (focused && (document.activeElement === button || document.activeElement === document.body)) {
+          const next = button.dataset.id ? $('step') : button.disabled ? $('replay') : button
+          next.focus()
+        }
       }
     }
   }
-  $('mode').onchange = $('order').onchange = () => begin()
-  bind($('reset'), () => begin())
+  $('mode').onchange = $('order').onchange = () => {
+    if (busy) {
+      $('mode').value = run.mode
+      $('order').value = run.order
+      return
+    }
+    begin()
+    $('step').disabled = false
+  }
+  bind($('reset'), () => { records.clear(); begin() })
   bind($('step'), advance)
   bind($('replay'), play)
   bind($('verify'), verify)

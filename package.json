@@ -1,8 +1,16 @@
 {
   "name": "web-wait-repro",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "Reproduction materials for the review of asynchronous waits in Web UI testing",
+  "description": "Web 界面异步等待的浏览器实验与论文数据复算",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "python3 -m unittest discover -s tests",
+    "verify:browser": "node verify.cjs demo.html",
+    "reproduce": "python3 reproduce.py"
+  },
   "devDependencies": {
     "playwright": "1.62.1"
   }
