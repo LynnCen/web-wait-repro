@@ -1,0 +1,8 @@
+﻿项目,原始秒数,WEFix秒数,固定等待2秒方案秒数
+storybook,14,18,44
+swiper,20,25,90
+carbon,40,47,178
+react-beautiful-dnd,16,18,70
+react-hook-form,183,232,497
+redash,1024,1247,2470
+keystone,29,41,125

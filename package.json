@@ -1,0 +1,9 @@
+{
+  "name": "web-wait-repro",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reproduction materials for the review of asynchronous waits in Web UI testing",
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

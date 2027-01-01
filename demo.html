@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>查询乱序演示 · Web UI 测试</title>
+<style>
+  * { box-sizing:border-box }
+  :root { --ink:#182e38; --faint:#526873; --line:#d7e1df; --accent:#00685d; --warn:#a53613 }
+  body { margin:0; background:#f4f6f4; color:var(--ink); font:15px/1.6 system-ui,"PingFang SC","Microsoft Yahei",sans-serif }
+  main { width:min(950px,93%); margin:clamp(16px,4vh,50px) auto }
+  header,.bar,.tools,.actions,.row { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap }
+  header { border-bottom:1px solid #ccd8d4; padding-bottom:12px; color:var(--faint); font-size:13px }
+  header b { display:flex; gap:10px; align-items:center; color:var(--accent); letter-spacing:1px }
+  h1,h2,p { margin:0 }
+  h1 { font-size:clamp(25px,3.5vw,34px); line-height:1.3; margin:20px 0 6px }
+  h2 { font-size:18px }
+  p,small,footer,label { color:var(--faint) }
+  section { margin-top:19px; background:white; border:1px solid var(--line); padding:20px 24px; border-radius:14px }
+  button,select { cursor:pointer; background:white; color:var(--ink); font:inherit; font-size:14px; font-weight:550;
+    padding:8px 13px; border-radius:8px; border:1px solid #bfcdcc; min-height:40px }
+  select { margin-left:5px; padding-right:6px }
+  button:hover:not(:disabled),select:hover { background:#e8f4f0; color:var(--accent) }
+  button:focus-visible,select:focus-visible { outline:3px solid #66b2f0; outline-offset:3px }
+  button:disabled,select:disabled { cursor:default; opacity:.6 }
+  button.primary { background:var(--accent); color:white; border-color:var(--accent) }
+  button.primary:hover:not(:disabled) { background:#004d44; color:white }
+  .actions { gap:8px }
+  label { font-size:13px }
+  .grid { margin:18px 0 12px; border-block:1px solid var(--line); display:grid; grid-template-columns:1fr 1fr }
+  .grid>div { padding:16px 0 }
+  .grid>div+div { padding-left:24px; border-left:1px solid var(--line) }
+  .grid>div:first-child { padding-right:24px }
+  .row { margin:8px 0 }
+  .row b { font-size:17px; color:var(--ink) }
+  .row .ok { color:var(--accent) }
+  .row .bad { color:var(--warn) }
+  .label { font-size:13px; font-weight:600; color:var(--faint); letter-spacing:1px }
+  #trace { display:flex; gap:6px 12px; flex-wrap:wrap; font-size:14px; margin:8px 0 12px; padding:0; list-style:none }
+  #trace li+li::before { content:'→'; color:#839793; margin-right:12px }
+  #note { background:#ecf5f2; padding:11px 14px; border-radius:7px; color:#125a50 }
+  #note.bad { background:#fff1e9; color:var(--warn) }
+  .matrix { display:grid; grid-template-columns:70px 1fr 1fr; text-align:center; align-items:stretch; gap:7px; margin:12px 0 10px }
+  .matrix strong { align-self:center; font-size:14px }
+  .matrix button { min-height:58px; font-weight:450; border-color:var(--line); padding:8px }
+  .matrix button[aria-pressed=true] { border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); background:#edf7f4 }
+  .matrix button.bad { color:var(--warn) }
+  footer { font-size:13px; margin-top:16px }
+  @media(min-width:731px) and (max-height:900px) {
+    main { margin:16px auto }
+    header { padding-bottom:8px }
+    h1 { margin-top:12px; font-size:29px }
+    section { margin-top:14px; padding:14px 20px }
+    .grid { margin:14px 0 10px }
+    .grid>div { padding-block:10px }
+    .row { margin:5px 0 }
+    .matrix button { min-height:46px }
+    footer { margin-top:10px }
+  }
+  @media(max-width:730px) {
+    section { padding:16px }
+    .grid { grid-template-columns:1fr }
+    .grid>div:first-child { padding-right:0 }
+    .grid>div+div { border-left:0; border-top:1px solid var(--line); padding-left:0 }
+    .grid>div { padding:10px 0 }
+    .tools { gap:8px }
+    .tools label { width:100%; display:flex; align-items:center; justify-content:space-between }
+    select { width:78% }
+    .actions { width:100% }
+    #step { flex:auto }
+    .matrix { grid-template-columns:48px 1fr 1fr; gap:5px }
+    .matrix button,.matrix strong { font-size:13px }
+  }
+</style>
+<main>
+  <header>
+    <b><svg width="26" height="22" viewBox="0 0 26 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M2 4h4c7 0 7 14 14 14h4m-4-4 4 4-4 3"/><path d="M2 18h4c7 0 7-14 14-14h4m-4-3 4 3-4 4" stroke="#c0592e"/>
+    </svg>异步等待　/　第 7 节</b>
+    <span>AI 辅助制作 · 本地构造演示</span>
+  </header>
+  <h1>乙已经显示，测试可以结束了吗？</h1>
+  <p>用户先查甲，再查乙。加载期间的旧值只作记录。两次响应处理完毕后，选中项和数据都应为乙。</p>
+  <section aria-label="单次查询演示">
+    <div class="tools">
+      <label>实现<select id="mode"><option value="normal">正常版 · 仅接纳当前请求</option><option value="bug" selected>缺陷版 · 收到即写入</option></select></label>
+      <label>返回顺序<select id="order"><option value="甲乙">先甲后乙</option><option value="乙甲" selected>先乙后甲</option></select></label>
+      <div class="actions"><button id="reset">重置</button><button id="replay">重放</button><button class="primary" id="step">放行乙响应</button></div>
+    </div>
+    <div class="grid" aria-live="polite">
+      <div>
+        <div class="bar label"><span>查询视图</span><span id="progress"></span></div>
+        <div class="row">当前选中<b id="selected"></b></div>
+        <div class="row">数据归属<b><small id="stale"></small> <span id="data"></span></b></div>
+      </div>
+      <div>
+        <div class="label">同一轨迹上的两种检查</div>
+        <div class="row">仅在乙首次显示时检查<b id="first"></b></div>
+        <div class="row">首次检查后，终点再复核<b id="both"></b></div>
+      </div>
+    </div>
+    <div class="bar"><span class="label">执行顺序</span><small id="history"></small></div>
+    <ol id="trace"></ol>
+    <p role="status" id="note"></p>
+  </section>
+  <section aria-label="四格对照">
+    <div class="bar"><h2>两种实现 × 两种顺序</h2><button id="verify">核验全部四格</button></div>
+    <div class="matrix">
+      <span></span><strong>先甲后乙</strong><strong>先乙后甲</strong>
+      <strong>正常版</strong><button data-id="normal甲乙"></button><button data-id="normal乙甲"></button>
+      <strong>缺陷版</strong><button data-id="bug甲乙"></button><button data-id="bug乙甲"></button>
+    </div>
+    <small id="summary" role="status">点选任一格开始单步演示。全部核验后，每格依次显示首次检查、含复核的判定及最终数据。</small>
+  </section>
+  <footer>两次查询由本地 Promise 模拟，按所选顺序逐一放行。独立观察器记录数据节点的 DOM 写入。只讨论这两次回调结束时的一致性，不评估耗时、真实故障率或后续更新。</footer>
+</main>
+<script>
+  'use strict'
+  const $ = id => document.getElementById(id)
+  const cells = [...document.querySelectorAll('[data-id]')]
+  const records = new Map()
+  const names = {normal:'正常版', bug:'缺陷版'}
+  const label = value => value === null ? '待检查' : value ? '通过' : '失败'
+  const show = (id, value) => {
+    $(id).textContent = label(value)
+    $(id).className = value === null ? '' : value ? 'ok' : 'bad'
+  }
+  let run
+
+  // 只有调用 release 才能让对应请求完成。两次查询共用同一视图。
+  function query(r, key) {
+    $('selected').textContent = key
+    log('发出' + key)
+    let release
+    const response = new Promise(resolve => { release = resolve })
+    const handled = response.then(() => {
+      if (r.mode === 'normal' && key !== $('selected').textContent) {
+        log('丢弃' + key)
+        return
+      }
+      $('data').textContent = key
+      log('写入' + key)
+    })
+    return { release, handled }
+  }
+  function log(text) {
+    const item = document.createElement('li')
+    item.textContent = text
+    $('trace').append(item)
+  }
+  function begin(mode = $('mode').value, order = $('order').value) {
+    run?.observer.disconnect()
+    $('mode').value = mode
+    $('order').value = order
+    $('trace').replaceChildren()
+    $('data').textContent = '等待中'
+    const r = run = { mode, order, count:0, writes:[], first:null, final:null }
+    // 记录器不读取接纳规则或断言结果。每次只放行一个回调，分别观察每次写入。
+    r.observer = new MutationObserver(changes => {
+      for (const change of changes) for (const node of change.addedNodes) r.writes.push(node.textContent)
+    })
+    r.observer.observe($('data'), {childList:true})
+    r.pending = {甲:query(r,'甲'), 乙:query(r,'乙')}
+    render('甲和乙都在等待返回。点击放行按钮，观察先返回的数据会不会被采用。')
+  }
+  function render(note, bad = false) {
+    const r = run
+    $('progress').textContent = '已处理 ' + r.count + ' / 2'
+    $('history').textContent = 'DOM 写入　' + (r.writes.join(' → ') || '暂无')
+    $('stale').textContent = $('data').textContent === '甲' ? '旧值' : ''
+    $('step').textContent = r.count < 2 ? '放行' + r.order[r.count] + '响应' : '已完成'
+    $('step').disabled = r.count === 2
+    $('note').textContent = note
+    $('note').className = bad ? 'bad' : ''
+    show('first', r.first)
+    show('both', r.final === null ? null : r.first && r.final)
+    for (const cell of cells) {
+      const key = cell.dataset.id, result = records.get(key)
+      cell.setAttribute('aria-pressed', key === r.mode + r.order)
+      cell.textContent = result ? [label(result.first), label(result.both), '最终为' + result.data].join(' · ') : '待核验'
+      cell.setAttribute('aria-label', names[key.slice(0,-2)] + '，先' + key.at(-2) + '后' + key.at(-1) + '，' + cell.textContent)
+      cell.className = result?.triggered ? 'bad' : ''
+    }
+  }
+  function check() {
+    return $('selected').textContent === '乙' && $('data').textContent === '乙'
+  }
+  async function advance() {
+    const r = run, key = r.order[r.count]
+    const request = r.pending[key]
+    request.release()
+    await request.handled
+    r.count++
+    // DOM 写入由同步回调完成。跨过一帧再取样，确保一键核验也保留中间视图。
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    if (r.first === null && $('data').textContent === '乙') {
+      r.first = check()
+      log('首次检查')
+    }
+    if (r.count === 1) {
+      render(r.first ? '乙首次显示，第一种检查已经通过。甲还没有返回。' :
+        '乙还未出现。这里只在本次请求完成后判断最终结果。')
+      return
+    }
+    await Promise.all([r.pending.甲.handled, r.pending.乙.handled])
+    r.final = check()
+    log('终点复核')
+    r.observer.disconnect()
+    const data = $('data').textContent
+    if (!r.writes.includes('乙') || r.writes.at(-1) !== data || r.first === null) {
+      throw new Error('写入证据不足，请重置后再试。')
+    }
+    const triggered = r.writes.at(-1) === '甲'
+    records.set(r.mode + r.order, {
+      mode:r.mode, order:r.order, selected:$('selected').textContent, data, writes:r.writes,
+      first:r.first, both:r.first && r.final, triggered, trace:[...$('trace').children].map(li => li.textContent)
+    })
+    render(triggered ? '甲覆盖了乙。首次检查漏掉这次回退，终点复核发现选中项与数据不一致。' :
+      r.mode === 'bug' ? '甲先写入，随后被乙覆盖。本次最终结果合规，检查通过不算漏报。' :
+      '正常版丢弃甲的响应，最终选中项和数据都为乙。', triggered)
+  }
+  // 仅重放时用过渡效果突出中间状态，响应顺序由 advance 的调用顺序确定。
+  async function play() {
+    begin()
+    await advance()
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      await $('first').animate([{opacity:.35},{opacity:1}],{duration:900}).finished
+    }
+    await advance()
+  }
+  async function verify() {
+    records.clear()
+    for (const mode of ['normal','bug']) for (const order of ['甲乙','乙甲']) {
+      begin(mode, order)
+      await advance()
+      await advance()
+    }
+    const cases = [...records.values()]
+    const consistent = cases.filter(c => c.first && c.both === !c.triggered).length
+    $('summary').textContent = '已核验 ' + cases.length + ' 格。含复核的判定与写入记录一致 ' + consistent +
+      ' 格。每格依次为首次检查、含复核的判定、最终数据。点选可逐步重看。'
+  }
+  function bind(button, action) {
+    button.onclick = async () => {
+      const controls = document.querySelectorAll('button,select')
+      controls.forEach(el => el.disabled = true)
+      try { await action() }
+      catch (error) { render(error.message, true); console.error(error) }
+      finally {
+        controls.forEach(el => el.disabled = false)
+        $('step').disabled = run.count === 2
+      }
+    }
+  }
+  $('mode').onchange = $('order').onchange = () => begin()
+  bind($('reset'), () => begin())
+  bind($('step'), advance)
+  bind($('replay'), play)
+  bind($('verify'), verify)
+  for (const cell of cells) bind(cell, () => begin(cell.dataset.id.slice(0,-2),cell.dataset.id.slice(-2)))
+  begin()
+</script>
+</html>

@@ -1,0 +1,236 @@
+{
+  "utc": "2027-01-01T10:08:44.383Z",
+  "platform": "darwin arm64",
+  "node": "v24.24.0",
+  "playwright": "1.62.1",
+  "chromium": "153.0.8010.12",
+  "sha256": "61af2c4f71db54cd941c699ddeada4aaeae4f81f92d4d027187c8edef12f9aca",
+  "cases": [
+    {
+      "mode": "normal",
+      "order": "甲乙",
+      "samples": [
+        {
+          "selected": "乙",
+          "data": "等待中",
+          "marker": ""
+        },
+        {
+          "selected": "乙",
+          "data": "等待中",
+          "marker": ""
+        },
+        {
+          "selected": "乙",
+          "data": "乙",
+          "marker": ""
+        }
+      ],
+      "writes": [
+        {
+          "added": "乙",
+          "onDelivery": {
+            "selected": "乙",
+            "data": "乙",
+            "marker": ""
+          },
+          "nextFrame": {
+            "selected": "乙",
+            "data": "乙",
+            "marker": ""
+          }
+        }
+      ],
+      "firstStep": 2,
+      "first": true,
+      "end": true,
+      "both": true,
+      "labels": [
+        [
+          "待检查",
+          "待检查"
+        ],
+        [
+          "通过",
+          "通过"
+        ]
+      ]
+    },
+    {
+      "mode": "normal",
+      "order": "乙甲",
+      "samples": [
+        {
+          "selected": "乙",
+          "data": "等待中",
+          "marker": ""
+        },
+        {
+          "selected": "乙",
+          "data": "乙",
+          "marker": ""
+        },
+        {
+          "selected": "乙",
+          "data": "乙",
+          "marker": ""
+        }
+      ],
+      "writes": [
+        {
+          "added": "乙",
+          "onDelivery": {
+            "selected": "乙",
+            "data": "乙",
+            "marker": ""
+          },
+          "nextFrame": {
+            "selected": "乙",
+            "data": "乙",
+            "marker": ""
+          }
+        }
+      ],
+      "firstStep": 1,
+      "first": true,
+      "end": true,
+      "both": true,
+      "labels": [
+        [
+          "通过",
+          "待检查"
+        ],
+        [
+          "通过",
+          "通过"
+        ]
+      ]
+    },
+    {
+      "mode": "bug",
+      "order": "甲乙",
+      "samples": [
+        {
+          "selected": "乙",
+          "data": "等待中",
+          "marker": ""
+        },
+        {
+          "selected": "乙",
+          "data": "甲",
+          "marker": "旧值"
+        },
+        {
+          "selected": "乙",
+          "data": "乙",
+          "marker": ""
+        }
+      ],
+      "writes": [
+        {
+          "added": "甲",
+          "onDelivery": {
+            "selected": "乙",
+            "data": "甲",
+            "marker": ""
+          },
+          "nextFrame": {
+            "selected": "乙",
+            "data": "甲",
+            "marker": ""
+          }
+        },
+        {
+          "added": "乙",
+          "onDelivery": {
+            "selected": "乙",
+            "data": "乙",
+            "marker": "旧值"
+          },
+          "nextFrame": {
+            "selected": "乙",
+            "data": "乙",
+            "marker": "旧值"
+          }
+        }
+      ],
+      "firstStep": 2,
+      "first": true,
+      "end": true,
+      "both": true,
+      "labels": [
+        [
+          "待检查",
+          "待检查"
+        ],
+        [
+          "通过",
+          "通过"
+        ]
+      ]
+    },
+    {
+      "mode": "bug",
+      "order": "乙甲",
+      "samples": [
+        {
+          "selected": "乙",
+          "data": "等待中",
+          "marker": ""
+        },
+        {
+          "selected": "乙",
+          "data": "乙",
+          "marker": ""
+        },
+        {
+          "selected": "乙",
+          "data": "甲",
+          "marker": "旧值"
+        }
+      ],
+      "writes": [
+        {
+          "added": "乙",
+          "onDelivery": {
+            "selected": "乙",
+            "data": "乙",
+            "marker": ""
+          },
+          "nextFrame": {
+            "selected": "乙",
+            "data": "乙",
+            "marker": ""
+          }
+        },
+        {
+          "added": "甲",
+          "onDelivery": {
+            "selected": "乙",
+            "data": "甲",
+            "marker": ""
+          },
+          "nextFrame": {
+            "selected": "乙",
+            "data": "甲",
+            "marker": ""
+          }
+        }
+      ],
+      "firstStep": 1,
+      "first": true,
+      "end": false,
+      "both": false,
+      "labels": [
+        [
+          "通过",
+          "待检查"
+        ],
+        [
+          "通过",
+          "失败"
+        ]
+      ]
+    }
+  ]
+}
