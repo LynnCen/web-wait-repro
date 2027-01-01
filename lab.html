@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>查甲、查乙、再查甲，页面该保留哪一次？</title>
+<style>
+  * { box-sizing:border-box }
+  :root { --ink:#182e38; --muted:#526873; --line:#d7e1df; --green:#00685d; --rust:#a53613; --mint:#eaf6f1 }
+  body { margin:0; background:#f4f6f4; color:var(--ink); font:15px/1.55 system-ui,"PingFang SC","Microsoft Yahei",sans-serif; font-variant-numeric:tabular-nums }
+  main { width:min(960px,94%); margin:24px auto }
+  header,.bar,.actions,.tools { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px }
+  header { border-bottom:1px solid #ccd8d4; padding-bottom:12px; font-size:13px; color:var(--muted) }
+  header b { display:flex; align-items:center; gap:10px; color:var(--green) }
+  h1 { font-size:clamp(24px,3.5vw,33px); line-height:1.3; margin:18px 0 6px; text-wrap:balance }
+  p,h2 { margin:0 }
+  h2 { font-size:18px }
+  p,small,footer,label { color:var(--muted) }
+  section { margin-top:16px; background:white; border:1px solid var(--line); padding:18px 22px; border-radius:14px }
+  button,select { border:1px solid #bfcdcc; background:white; font:inherit; font-size:14px; font-weight:550; color:var(--ink);
+    padding:8px 12px; border-radius:8px; cursor:pointer; min-height:40px }
+  label { display:flex; align-items:center; font-size:13px; gap:8px }
+  select { min-width:150px }
+  button:hover:not(:disabled),select:hover { background:var(--mint); color:var(--green) }
+  :focus-visible { outline:3px solid #2484cf; outline-offset:3px }
+  button:disabled { opacity:.55; cursor:default }
+  #step { min-width:114px; background:var(--green); color:white; border-color:var(--green) }
+  #step:hover:not(:disabled) { background:#004d44 }
+  .line { margin-top:15px; border-top:1px solid var(--line); padding-top:12px; font-size:14px }
+  #expected,.pass { color:var(--green) }
+  .fail { color:var(--rust) }
+  #timeline { display:flex; gap:10px; list-style:none; margin:10px 0 12px; padding:0 }
+  #timeline li { flex:1; background:#f4f6f6; color:var(--muted); padding:9px 12px; border-radius:8px;
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px }
+  #timeline li[data-status=next] { background:var(--mint); color:var(--green); box-shadow:inset 0 0 0 1px var(--green) }
+  #timeline li[data-status=done] { color:var(--green); background:var(--mint) }
+  #timeline span { font-size:13px }
+  table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:14px; text-align:center }
+  th,td { padding:9px 4px; border-bottom:1px solid #e5eceb }
+  thead th { color:var(--muted); font-size:13px; font-weight:500 }
+  th:first-child { text-align:left; width:30% }
+  tbody tr:last-child>* { border:0 }
+  #views th:first-child { width:26% }
+  #views td:nth-child(2) { color:var(--muted); font-size:13px }
+  #views td:nth-child(3) { font-weight:700 }
+  #note { margin-top:10px; padding:10px 14px; border-radius:8px; color:var(--green); background:var(--mint) }
+  #note.alert { background:#fff1e9; color:var(--rust) }
+  .caption { font-size:13px; margin:6px 0 }
+  summary { color:var(--green); font-weight:600; cursor:pointer; padding:9px 0 0 }
+  details { border-top:1px solid var(--line); margin-top:8px }
+  #regression button { font-size:13px; min-height:35px; padding:4px 8px }
+  #regression tr[aria-current=true] { background:var(--mint) }
+  footer { font-size:13px; margin-top:14px }
+  @media(max-width:800px) {
+    .tools label { flex:auto; justify-content:space-between }
+    .actions { width:100%; justify-content:flex-end }
+    select { flex:auto; min-width:0 }
+  }
+  @media(max-width:560px) {
+    main { margin:14px auto }
+    section { padding:12px }
+    .tools label { width:100% }
+    .actions { gap:5px }
+    .actions button { padding:7px; font-size:13px }
+    #step { flex:auto; min-width:0 }
+    #timeline { gap:5px }
+    #timeline li { flex-direction:column; padding:7px 2px }
+    #timeline span { font-size:12px }
+    th,td { font-size:13px; padding:8px 2px }
+    thead th { font-size:12px }
+    #views th:first-child { width:22% }
+    #views td:nth-child(2) { font-size:12px }
+    #regression button { font-size:12px; padding:4px }
+    #regression th:first-child { width:32% }
+    #note { font-size:14px; padding:9px }
+  }
+</style>
+<main>
+  <header>
+    <b><svg width="26" height="22" viewBox="0 0 26 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M2 4h4c7 0 7 14 14 14h4m-4-4 4 4-4 3"/><path d="M2 18h4c7 0 7-14 14-14h4m-4-3 4 3-4 4" stroke="#c0592e"/>
+    </svg>异步等待　/　扩展实验</b>
+    <span>AI 辅助制作 · 受控浏览器模型</span>
+  </header>
+  <h1>查甲、查乙、再查甲，页面该保留哪一次？</h1>
+  <p>编号按发出顺序分配。甲#1 和甲#3 名称相同，数据快照不同。全部响应处理完后，页面应保留最后一次查询的结果。</p>
+  <noscript>请启用 JavaScript 后重新打开本页。</noscript>
+  <section aria-label="逐步查看查询结果">
+    <div class="tools">
+      <label>发出顺序<select id="query"></select></label>
+      <label>返回顺序<select id="order"></select></label>
+      <div class="actions">
+        <button id="reset">重置</button><button id="finish">直接到终点</button>
+        <button id="step">单步放行</button>
+      </div>
+    </div>
+    <div class="bar line"><span>终点应显示　<b id="expected"></b></span><span>已处理　<b id="progress"></b></span></div>
+    <ol id="timeline" aria-label="响应返回顺序"></ol>
+    <table id="views" aria-label="三种策略当前视图与终点判断">
+      <thead><tr><th scope="col">写入策略</th><th scope="col">本次处理</th><th scope="col">当前数据</th><th scope="col">只看名称</th><th scope="col">核对版本</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p id="note" role="status"></p>
+  </section>
+  <section aria-labelledby="suite">
+    <div class="bar"><h2 id="suite">全部用例的回归结果</h2><small id="coverage"></small></div>
+    <p class="caption">同一组用例分别用两种断言检查。“名称漏报”指名称相符，但显示了旧版本。</p>
+    <table id="totals" aria-label="按策略汇总">
+      <thead><tr><th scope="col">写入策略</th><th scope="col">名称通过</th><th scope="col">版本通过</th><th scope="col">名称漏报</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <details>
+      <summary>查看各用例的最终数据，点击用例可重演</summary>
+      <p class="caption">按钮中的数字表示返回顺序。例如 321 表示第 3、2、1 次请求依次返回。</p>
+      <table id="regression" aria-label="每个用例的最终数据">
+        <thead><tr><th scope="col">用例</th><th scope="col">应显示</th><th scope="col">收到即写</th><th scope="col">只比名称</th><th scope="col">只比编号</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </details>
+  </section>
+  <footer>编号表示请求发出的次序。这里用固定快照按顺序推演状态，不发网络请求。只枚举四种发出序列各自的全部返回排列。结果不代表真实网络下的故障概率或线上修复效果。</footer>
+</main>
+<script src="lab.js"></script>
+<script>
+'use strict'
+const $ = id => document.getElementById(id)
+if (!window.WaitLab) {
+  $('note').textContent = '未加载实验模型。请将 lab.js 与 lab.html 放在同一目录，再打开本页。'
+  document.querySelectorAll('button,select').forEach(el => el.disabled = true)
+} else {
+  const {cases,strategies,run} = window.WaitLab
+  const names = {all:'收到即写', key:'只比名称', id:'只比最新编号'}
+  const queries = [...new Set(cases.map(c => c.query))]
+  const suite = cases.map(({query,order}) => ({
+    query, order, results:strategies.map(s => run(query,order,s))
+  }))
+  let current, step
+
+  function queryName(query, digit) {
+    return query[Number(digit)-1] + '#' + digit
+  }
+  function verdict(cell, ok) {
+    cell.textContent = ok == null ? '待判定' : ok ? '通过' : '失败'
+    cell.className = ok == null ? '' : ok ? 'pass' : 'fail'
+  }
+  function selectCase(query, order) {
+    const options = suite.filter(c => c.query === query)
+    $('query').value = query
+    $('order').replaceChildren(...options.map(c => new Option([...c.order].join(' → '),c.order)))
+    current = options.find(c => c.order === order) || options.at(-1)
+    $('order').value = current.order
+    document.querySelectorAll('[data-case]').forEach(row => {
+      row.setAttribute('aria-current',row.dataset.case === query + ':' + current.order)
+    })
+    render(0)
+  }
+  function render(index) {
+    step = index
+    const {query,order,results} = current
+    const done = step === order.length
+    const expected = results[0].expected
+    const incoming = digit => queryName(query,digit)
+    $('progress').dataset.step = step
+    $('progress').textContent = step + ' / ' + order.length
+    $('expected').textContent = expected
+    $('step').textContent = done ? '已完成' : '放行 ' + incoming(order[step])
+    const moveFocus = done && [ $('step'), $('finish') ].includes(document.activeElement)
+    $('step').disabled = $('finish').disabled = done
+    if (moveFocus) $('reset').focus()
+    $('timeline').replaceChildren(...[...order].map((digit,i) => {
+      const li = document.createElement('li')
+      li.dataset.status = i < step ? 'done' : i === step ? 'next' : 'pending'
+      const text = i < step ? '已处理' : i === step ? '下一条' : '待返回'
+      li.innerHTML = '<b>' + incoming(digit) + '</b><span>' + text + '</span>'
+      return li
+    }))
+    const missed = []
+    results.forEach((r,i) => {
+      const s = strategies[i]
+      const value = r.states[step-1]
+      $('data-'+s).textContent = value || '等待中'
+      $('action-'+s).textContent = !step ? '—' : value === incoming(order[step-1]) ? '写入' : '丢弃'
+      verdict($('key-'+s),done ? r.keyOK : null)
+      verdict($('version-'+s),done ? r.versionOK : null)
+      if (done && r.keyOK && !r.versionOK) missed.push(names[s] + '显示了' + value)
+    })
+    const failed = results.filter(r => !r.versionOK).length
+    $('note').className = missed.length ? 'alert' : ''
+    $('note').textContent = !step ? '选择“放行”逐步处理响应。比较三种策略何时写入、何时丢弃，最后再看两种判定。' :
+      !done ? '刚处理了' + incoming(order[step-1]) + '。还有 ' + (order.length-step) + ' 条响应，当前数据仍可能改变。' :
+      missed.length ? missed.join('，') + '。只看名称会放过旧数据，核对版本才能发现它与' + expected + '不符。' :
+      failed ? '有 ' + failed + ' 种策略显示了其他查询的数据。这一轮只看名称也能发现错误。' :
+      '这次三种策略最终都显示了' + expected + '。换一种返回顺序，结果还相同吗？'
+  }
+
+  // 汇总使用模型的全部终点，单步操作只改变当前显示的位置。
+  $('coverage').textContent = queries.length + ' 种发出序列 · ' + suite.length + ' 个用例 × ' + strategies.length + ' 种策略'
+  strategies.forEach((s,i) => {
+    const results = suite.map(c => c.results[i])
+    const row = $('views').tBodies[0].insertRow()
+    row.dataset.strategy = s
+    row.innerHTML = '<th scope="row">' + names[s] + '</th>'
+    for (const field of ['action','data','key','version']) row.insertCell().id = field + '-' + s
+    const total = $('totals').tBodies[0].insertRow()
+    total.id = 'summary-' + s
+    total.innerHTML = '<th scope="row">' + names[s] + '</th>'
+    for (const test of [r => r.keyOK,r => r.versionOK]) {
+      total.insertCell().textContent = results.filter(test).length + ' / ' + suite.length
+    }
+    total.insertCell().textContent = results.filter(r => r.keyOK && !r.versionOK).length + ' 例'
+  })
+  for (const {query,order,results} of suite) {
+    const row = $('regression').tBodies[0].insertRow()
+    row.dataset.case = query + ':' + order
+    const button = document.createElement('button')
+    button.textContent = query + ' ' + order
+    button.onclick = () => {
+      selectCase(query,order)
+      $('step').focus()
+      $('query').scrollIntoView({block:'center'})
+    }
+    row.insertCell().append(button)
+    row.insertCell().textContent = results[0].expected
+    for (const r of results) {
+      const cell = row.insertCell()
+      cell.textContent = r.states.at(-1) + (r.versionOK ? '' : ' ×')
+      if (!r.versionOK) cell.className = 'fail'
+    }
+  }
+  $('query').replaceChildren(...queries.map(query => new Option([...query].join(' → '),query)))
+  $('query').onchange = () => selectCase($('query').value)
+  $('order').onchange = () => selectCase($('query').value,$('order').value)
+  $('step').onclick = () => render(step+1)
+  $('reset').onclick = () => render(0)
+  $('finish').onclick = () => render(current.order.length)
+  selectCase('甲乙甲','321')
+}
+</script>
+</html>

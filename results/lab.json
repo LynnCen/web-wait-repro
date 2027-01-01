@@ -1,0 +1,479 @@
+{
+  "utc": "2027-01-01T10:28:43.596Z",
+  "node": "v24.24.0",
+  "playwright": "1.62.1",
+  "chromium": "153.0.8010.12",
+  "sha256": {
+    "lab.html": "806ec6786c4c80fc3dd4b528274adf3762a33a36e2462f9d11452d4b4ca85d57",
+    "lab.js": "8a755c7923619254840a596fc6ce12e3bfa65f4cfa466b9a5cc246779371e38d"
+  },
+  "summary": {
+    "all": {
+      "nameOK": 8,
+      "versionOK": 5,
+      "missed": 3,
+      "pairs": 7,
+      "changed": 6
+    },
+    "key": {
+      "nameOK": 11,
+      "versionOK": 7,
+      "missed": 4,
+      "pairs": 7,
+      "changed": 4
+    },
+    "id": {
+      "nameOK": 11,
+      "versionOK": 11,
+      "missed": 0,
+      "pairs": 7,
+      "changed": 0
+    }
+  },
+  "rows": [
+    {
+      "query": "甲",
+      "order": "1",
+      "policy": "all",
+      "target": "甲#1",
+      "steps": [
+        "甲#1"
+      ],
+      "actual": "甲#1",
+      "nameOK": true,
+      "versionOK": true
+    },
+    {
+      "query": "甲",
+      "order": "1",
+      "policy": "key",
+      "target": "甲#1",
+      "steps": [
+        "甲#1"
+      ],
+      "actual": "甲#1",
+      "nameOK": true,
+      "versionOK": true
+    },
+    {
+      "query": "甲",
+      "order": "1",
+      "policy": "id",
+      "target": "甲#1",
+      "steps": [
+        "甲#1"
+      ],
+      "actual": "甲#1",
+      "nameOK": true,
+      "versionOK": true
+    },
+    {
+      "query": "甲乙",
+      "order": "12",
+      "policy": "all",
+      "target": "乙#2",
+      "steps": [
+        "甲#1",
+        "乙#2"
+      ],
+      "actual": "乙#2",
+      "nameOK": true,
+      "versionOK": true
+    },
+    {
+      "query": "甲乙",
+      "order": "12",
+      "policy": "key",
+      "target": "乙#2",
+      "steps": [
+        "等待中",
+        "乙#2"
+      ],
+      "actual": "乙#2",
+      "nameOK": true,
+      "versionOK": true
+    },
+    {
+      "query": "甲乙",
+      "order": "12",
+      "policy": "id",
+      "target": "乙#2",
+      "steps": [
+        "等待中",
+        "乙#2"
+      ],
+      "actual": "乙#2",
+      "nameOK": true,
+      "versionOK": true
+    },
+    {
+      "query": "甲乙",
+      "order": "21",
+      "policy": "all",
+      "target": "乙#2",
+      "steps": [
+        "乙#2",
+        "甲#1"
+      ],
+      "actual": "甲#1",
+      "nameOK": false,
+      "versionOK": false
+    },
+    {
+      "query": "甲乙",
+      "order": "21",
+      "policy": "key",
+      "target": "乙#2",
+      "steps": [
+        "乙#2",
+        "乙#2"
+      ],
+      "actual": "乙#2",
+      "nameOK": true,
+      "versionOK": true
+    },
+    {
+      "query": "甲乙",
+      "order": "21",
+      "policy": "id",
+      "target": "乙#2",
+      "steps": [
+        "乙#2",
+        "乙#2"
+      ],
+      "actual": "乙#2",
+      "nameOK": true,
+      "versionOK": true
+    },
+    {
+      "query": "甲甲",
+      "order": "12",
+      "policy": "all",
+      "target": "甲#2",
+      "steps": [
+        "甲#1",
+        "甲#2"
+      ],
+      "actual": "甲#2",
+      "nameOK": true,
+      "versionOK": true
+    },
+    {
+      "query": "甲甲",
+      "order": "12",
+      "policy": "key",
+      "target": "甲#2",
+      "steps": [
+        "甲#1",
+        "甲#2"
+      ],
+      "actual": "甲#2",
+      "nameOK": true,
+      "versionOK": true
+    },
+    {
+      "query": "甲甲",
+      "order": "12",
+      "policy": "id",
+      "target": "甲#2",
+      "steps": [
+        "等待中",
+        "甲#2"
+      ],
+      "actual": "甲#2",
+      "nameOK": true,
+      "versionOK": true
+    },
+    {
+      "query": "甲甲",
+      "order": "21",
+      "policy": "all",
+      "target": "甲#2",
+      "steps": [
+        "甲#2",
+        "甲#1"
+      ],
+      "actual": "甲#1",
+      "nameOK": true,
+      "versionOK": false
+    },
+    {
+      "query": "甲甲",
+      "order": "21",
+      "policy": "key",
+      "target": "甲#2",
+      "steps": [
+        "甲#2",
+        "甲#1"
+      ],
+      "actual": "甲#1",
+      "nameOK": true,
+      "versionOK": false
+    },
+    {
+      "query": "甲甲",
+      "order": "21",
+      "policy": "id",
+      "target": "甲#2",
+      "steps": [
+        "甲#2",
+        "甲#2"
+      ],
+      "actual": "甲#2",
+      "nameOK": true,
+      "versionOK": true
+    },
+    {
+      "query": "甲乙甲",
+      "order": "123",
+      "policy": "all",
+      "target": "甲#3",
+      "steps": [
+        "甲#1",
+        "乙#2",
+        "甲#3"
+      ],
+      "actual": "甲#3",
+      "nameOK": true,
+      "versionOK": true
+    },
+    {
+      "query": "甲乙甲",
+      "order": "123",
+      "policy": "key",
+      "target": "甲#3",
+      "steps": [
+        "甲#1",
+        "甲#1",
+        "甲#3"
+      ],
+      "actual": "甲#3",
+      "nameOK": true,
+      "versionOK": true
+    },
+    {
+      "query": "甲乙甲",
+      "order": "123",
+      "policy": "id",
+      "target": "甲#3",
+      "steps": [
+        "等待中",
+        "等待中",
+        "甲#3"
+      ],
+      "actual": "甲#3",
+      "nameOK": true,
+      "versionOK": true
+    },
+    {
+      "query": "甲乙甲",
+      "order": "132",
+      "policy": "all",
+      "target": "甲#3",
+      "steps": [
+        "甲#1",
+        "甲#3",
+        "乙#2"
+      ],
+      "actual": "乙#2",
+      "nameOK": false,
+      "versionOK": false
+    },
+    {
+      "query": "甲乙甲",
+      "order": "132",
+      "policy": "key",
+      "target": "甲#3",
+      "steps": [
+        "甲#1",
+        "甲#3",
+        "甲#3"
+      ],
+      "actual": "甲#3",
+      "nameOK": true,
+      "versionOK": true
+    },
+    {
+      "query": "甲乙甲",
+      "order": "132",
+      "policy": "id",
+      "target": "甲#3",
+      "steps": [
+        "等待中",
+        "甲#3",
+        "甲#3"
+      ],
+      "actual": "甲#3",
+      "nameOK": true,
+      "versionOK": true
+    },
+    {
+      "query": "甲乙甲",
+      "order": "213",
+      "policy": "all",
+      "target": "甲#3",
+      "steps": [
+        "乙#2",
+        "甲#1",
+        "甲#3"
+      ],
+      "actual": "甲#3",
+      "nameOK": true,
+      "versionOK": true
+    },
+    {
+      "query": "甲乙甲",
+      "order": "213",
+      "policy": "key",
+      "target": "甲#3",
+      "steps": [
+        "等待中",
+        "甲#1",
+        "甲#3"
+      ],
+      "actual": "甲#3",
+      "nameOK": true,
+      "versionOK": true
+    },
+    {
+      "query": "甲乙甲",
+      "order": "213",
+      "policy": "id",
+      "target": "甲#3",
+      "steps": [
+        "等待中",
+        "等待中",
+        "甲#3"
+      ],
+      "actual": "甲#3",
+      "nameOK": true,
+      "versionOK": true
+    },
+    {
+      "query": "甲乙甲",
+      "order": "231",
+      "policy": "all",
+      "target": "甲#3",
+      "steps": [
+        "乙#2",
+        "甲#3",
+        "甲#1"
+      ],
+      "actual": "甲#1",
+      "nameOK": true,
+      "versionOK": false
+    },
+    {
+      "query": "甲乙甲",
+      "order": "231",
+      "policy": "key",
+      "target": "甲#3",
+      "steps": [
+        "等待中",
+        "甲#3",
+        "甲#1"
+      ],
+      "actual": "甲#1",
+      "nameOK": true,
+      "versionOK": false
+    },
+    {
+      "query": "甲乙甲",
+      "order": "231",
+      "policy": "id",
+      "target": "甲#3",
+      "steps": [
+        "等待中",
+        "甲#3",
+        "甲#3"
+      ],
+      "actual": "甲#3",
+      "nameOK": true,
+      "versionOK": true
+    },
+    {
+      "query": "甲乙甲",
+      "order": "312",
+      "policy": "all",
+      "target": "甲#3",
+      "steps": [
+        "甲#3",
+        "甲#1",
+        "乙#2"
+      ],
+      "actual": "乙#2",
+      "nameOK": false,
+      "versionOK": false
+    },
+    {
+      "query": "甲乙甲",
+      "order": "312",
+      "policy": "key",
+      "target": "甲#3",
+      "steps": [
+        "甲#3",
+        "甲#1",
+        "甲#1"
+      ],
+      "actual": "甲#1",
+      "nameOK": true,
+      "versionOK": false
+    },
+    {
+      "query": "甲乙甲",
+      "order": "312",
+      "policy": "id",
+      "target": "甲#3",
+      "steps": [
+        "甲#3",
+        "甲#3",
+        "甲#3"
+      ],
+      "actual": "甲#3",
+      "nameOK": true,
+      "versionOK": true
+    },
+    {
+      "query": "甲乙甲",
+      "order": "321",
+      "policy": "all",
+      "target": "甲#3",
+      "steps": [
+        "甲#3",
+        "乙#2",
+        "甲#1"
+      ],
+      "actual": "甲#1",
+      "nameOK": true,
+      "versionOK": false
+    },
+    {
+      "query": "甲乙甲",
+      "order": "321",
+      "policy": "key",
+      "target": "甲#3",
+      "steps": [
+        "甲#3",
+        "甲#3",
+        "甲#1"
+      ],
+      "actual": "甲#1",
+      "nameOK": true,
+      "versionOK": false
+    },
+    {
+      "query": "甲乙甲",
+      "order": "321",
+      "policy": "id",
+      "target": "甲#3",
+      "steps": [
+        "甲#3",
+        "甲#3",
+        "甲#3"
+      ],
+      "actual": "甲#3",
+      "nameOK": true,
+      "versionOK": true
+    }
+  ]
+}

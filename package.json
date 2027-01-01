@@ -1,15 +1,17 @@
 {
   "name": "web-wait-repro",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "Web 界面异步等待的浏览器实验与论文数据复算",
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "test": "python3 -m unittest discover -s tests",
+    "test": "python3 -m unittest discover -s tests && node --test tests/lab.test.cjs",
     "verify:browser": "node verify.cjs demo.html",
-    "reproduce": "python3 reproduce.py"
+    "reproduce": "python3 reproduce.py",
+    "verify:lab": "node verify-lab.cjs",
+    "check": "npm test && node verify.cjs demo.html > current.json && node verify-lab.cjs > current-lab.json && python3 reproduce.py current.json current-lab.json"
   },
   "devDependencies": {
     "playwright": "1.62.1"

@@ -71,6 +71,20 @@ class ReproductionTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, message):
                         reproduce.trace_check(path)
 
+    def test_mismatched_lab_execution(self):
+        saved = ROOT/'results'/'lab.json'
+        with TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()):
+            path = Path(tmp)/'lab.json'
+            for field, value in [('versionOK', True), ('target', '甲#1'), ('steps', ['甲#1']*3)]:
+                with self.subTest(field=field):
+                    report = json.loads(saved.read_text(encoding='utf-8'))
+                    row = next(r for r in report['rows'] if
+                               (r['query'], r['order'], r['policy']) == ('甲乙甲', '321', 'key'))
+                    row[field] = value
+                    path.write_text(json.dumps(report), encoding='utf-8')
+                    with self.assertRaises(ValueError):
+                        reproduce.lab_check(path)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -1,6 +1,6 @@
 # 《Web 界面测试中的异步等待综述》文献与数据来源
 
-编号沿用论文的参考文献顺序。点击题名可查看原文或出版页。表 5 的四条轨迹来自[本地演示](demo.html)，运行记录见 [traces.json](results/traces.json)。
+编号沿用论文的参考文献顺序。点击题名可查看原文或出版页。表 5 为[可控回调演示](demo.html)，表 6 为[重复查询实验](lab.html)。两组运行记录见 [results](results/)。
 
 | 编号 | 论文与数据 | 证据位置与限制 |
 |---|---|---|
@@ -21,7 +21,9 @@
 | 15 | [The software and dataset of Time-based repair of asynchronous wait flaky tests in web testing](https://zenodo.org/records/12093942) · [DOI](https://doi.org/10.5281/zenodo.12093942) | 数据集具体版本。记录署名 Anonymous，许可 CC BY 4.0。提取 time-fix 工作表中 B、J、K、N、O 等列，随附 CSV 保留行号。见下方复算说明。 |
 | 16 | [SleepReplacer: a novel tool-based approach for replacing thread sleeps in selenium WebDriver test code](https://link.springer.com/article/10.1007/s11219-022-09596-z) · [DOI](https://doi.org/10.1007/s11219-022-09596-z) | §5.3.1、表 2 和表 5。281/307 条休眠通过替换验证。Addressbook 与 PRINTO 的替换比例和节时大小并不一致，验证轮数也不同。 |
 | 17 | [The Importance of Accounting for Execution Failures when Predicting Test Flakiness](https://guillaumehaben.github.io/papers/ASE_2024_The_Importance_of_Accounting_for_Execution_Failures_when_Predicting_Test_Flakiness.pdf) · [DOI](https://doi.org/10.1145/3691620.3695261) | §4.1–4.2、§6.3 图 5、§8.3。897/2343 约 38.3%，分母为曾在某次构建中重跑仍失败的用例，持续失败是代理信号。 |
-| 18 | [Test Flimsiness: Characterizing Flakiness Induced by Mutation to the Code Under Test](https://www.gregorykapfhammer.com/download/research/papers/key/Parry2026-paper.pdf) · [DOI](https://doi.org/10.1145/3744916.3773125) | §3.1 表 1 与 §4.3。28 个 Python 项目中有 15 个观察到变异诱发的波动。作者明确未直接测量漏报风险。 |
+| 18 | [Combinatorial Methods for Event Sequence Testing](https://csrc.nist.gov/pubs/conference/2012/04/21/combinatorial-methods-for-event-sequence-testing/final) · [DOI](https://doi.org/10.1109/ICST.2012.147) | 事件间相对顺序的覆盖。因实验只有一至三个请求，直接枚举四组返回排列，未使用压缩测试集算法。 |
+| 19 | [蜕变测试研究进展及其在并行程序测试中的研究展望](https://www.jos.org.cn/html/2023/1/6425.htm) · [DOI](https://doi.org/10.13328/j.cnki.jos.006425) | 采用定义 1、2 的关系与衍生用例概念。只改变返回顺序的关系是本例根据业务要求给出的。 |
+| 20 | [Test Flimsiness: Characterizing Flakiness Induced by Mutation to the Code Under Test](https://www.gregorykapfhammer.com/download/research/papers/key/Parry2026-paper.pdf) · [DOI](https://doi.org/10.1145/3744916.3773125) | §3.1 表 1 与 §4.3。28 个 Python 项目中有 15 个观察到变异诱发的波动。作者明确未直接测量漏报风险。 |
 
 ## 表格处理说明
 

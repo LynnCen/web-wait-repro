@@ -160,10 +160,59 @@ def trace_check(path):
             print('  标记取样：观察器收到写入时',delivered,'步骤完成时',end_of_step)
 
 
+def lab_check(path):
+    """用浏览器记录重算表 6。按最后发出的请求定义预期，不读取页面判定作为真值。"""
+    from itertools import permutations
+    report = json.loads(path.read_text(encoding='utf-8'))
+    for name in ('lab.js', 'lab.html'):
+        require(report['sha256'][name] == hashlib.sha256((BASE/name).read_bytes()).hexdigest(),
+                f'{name} 与浏览器记录版本不符')
+    queries = ('甲', '甲乙', '甲甲', '甲乙甲')
+    trials = [(q, ''.join(seq)) for q in queries
+              for seq in permutations('123'[:len(q)])]
+    expected = {'all': (8,5,3,6), 'key': (11,7,4,4), 'id': (11,11,0,0)}
+    rows = {(r['query'], r['order'], r['policy']): r for r in report['rows']}
+    require(len(rows) == len(report['rows']) == 33, '回归记录重复或缺失')
+    print('\n§7　表 6，11 个用例 × 3 种策略（同一次运行核对两个条件）')
+    for policy in expected:
+        name_hits = version_hits = missed = changed = pairs = 0
+        for query, order in trials:
+            r = rows.get((query, order, policy))
+            require(r is not None, f'{query}/{order}/{policy} 缺少记录')
+            target = f'{query[-1]}#{len(query)}'
+            steps = r['steps']
+            require(len(steps) == len(order) and steps[-1] == r['actual']
+                    and target == r['target'], '期望值或终点与轨迹不符')
+            # 每一步只能保留当前值或接收刚到的响应。
+            for i, key in enumerate(order):
+                value = query[int(key)-1] + '#' + key
+                previous = steps[i-1] if i else '等待中'
+                require(steps[i] in (previous, value), '写入了未到达的响应')
+            ok = steps[-1] == target
+            name = steps[-1].split('#')[0] == query[-1]
+            require(r['nameOK'] is name and r['versionOK'] is ok, '页面判定与终点不符')
+            name_hits += name
+            version_hits += ok
+            missed += name and not ok
+            source = '123'[:len(query)]
+            if order != source:
+                pairs += 1
+                changed += rows[query,source,policy]['actual'] != steps[-1]
+        summary = dict(nameOK=name_hits, versionOK=version_hits, missed=missed,
+                       pairs=pairs, changed=changed)
+        require(summary == report['summary'][policy], '汇总和明细不符')
+        require(pairs == 7 and (name_hits, version_hits, missed, changed) == expected[policy],
+                f'{policy} 回归结果改变')
+        print(f'  {policy}  名称通过 {name_hits}/11  版本通过 {version_hits}/11'
+              f'  名称漏报 {missed}  变形关系被违反 {changed}/7')
+
+
+
 if __name__ == '__main__':
     timings()
     wefix()
     industrial()
     trace_check(Path(sys.argv[1]) if len(sys.argv)>1 else BASE/'results'/'traces.json')
-    print('\n核对完成。以上结果限于给定明细和四种构造时序。')
+    lab_check(Path(sys.argv[2]) if len(sys.argv)>2 else BASE/'results'/'lab.json')
+    print('\n核对完成。结论限于给定明细与受控时序。')
 
